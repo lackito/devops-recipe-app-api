@@ -8,11 +8,11 @@ terraform {
 
   backend "s3" {
     bucket               = "devops-recipe-app-tf-state-sb"
-    key                  = "tf-state-deploy"
+    key                  = "tf-state-deploy/terraform.tfstate"
     workspace_key_prefix = "tf-state-deploy-env"
     region               = "us-east-1"
     encrypt              = true
-    dynamodb_endpoint    = "devops-recipe-app-api-tf-lock"
+    dynamodb_table       = "devops-recipe-app-api-tf-lock"
   }
 }
 

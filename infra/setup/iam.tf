@@ -160,10 +160,6 @@ resource "aws_iam_user_policy_attachment" "rds" {
 
 resource "aws_iam_service_linked_role" "rds" {
   aws_service_name = "rds.amazonaws.com"
-
-  depends_on = [
-    aws_iam_user_policy_attachment.rds
-  ]
 }
 
 
@@ -201,6 +197,10 @@ resource "aws_iam_policy" "ecs" {
 resource "aws_iam_user_policy_attachment" "ecs" {
   user       = aws_iam_user.cd.name
   policy_arn = aws_iam_policy.ecs.arn
+}
+
+resource "aws_iam_service_linked_role" "ecs" {
+  aws_service_name = "ecs.amazonaws.com"
 }
 
 #########################

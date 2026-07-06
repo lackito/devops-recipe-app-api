@@ -100,6 +100,7 @@ data "aws_iam_policy_document" "ec2" {
       "ec2:AttachInternetGateway",
       "ec2:ModifyVpcAttribute",
       "ec2:RevokeSecurityGroupIngress",
+      "ec2:DescribeAvailabilityZones"
     ]
     resources = ["*"]
   }
@@ -132,22 +133,45 @@ data "aws_iam_policy_document" "rds" {
       "rds:DeleteDBInstance",
       "rds:ListTagsForResource",
       "rds:AddTagsToResource",
-      "rds:ModifyDBInstance",
-      "ec2:DescribeSubnets",
-      "ec2:DescribeVpcs",
-      "ec2:DescribeAvailabilityZones"
+      "rds:ModifyDBInstance"
     ]
     resources = ["*"]
   }
 }
 
-resource "aws_iam_policy" "rds" {
-  name        = "${aws_iam_user.cd.name}-rds"
-  description = "Allow user to manage RDS resources."
-  policy      = data.aws_iam_policy_document.rds.json
+resource "aws_iam_service_linked_role" "rds" {
+  aws_service_name = "rds.amazonaws.com"
 }
 
-resource "aws_iam_user_policy_attachment" "rds" {
+data "aws_iam_policy_document" "iam_service_linked_role" {
+  statement {
+    effect = "Allow"
+
+    actions = [
+      "iam:CreateServiceLinkedRole"
+    ]
+
+    resources = [
+      "arn:aws:iam::*:role/aws-service-role/rds.amazonaws.com/AWSServiceRoleForRDS"
+    ]
+
+    condition {
+      test     = "StringLike"
+      variable = "iam:AWSServiceName"
+      values = [
+        "rds.amazonaws.com"
+      ]
+    }
+  }
+}
+
+resource "aws_iam_policy" "iam_service_linked_role" {
+  name        = "${aws_iam_user.cd.name}-service-linked-role"
+  description = "Allow creation of AWS service-linked roles"
+  policy      = data.aws_iam_policy_document.iam_service_linked_role.json
+}
+
+resource "aws_iam_user_policy_attachment" "iam_service_linked_role" {
   user       = aws_iam_user.cd.name
-  policy_arn = aws_iam_policy.rds.arn
+  policy_arn = aws_iam_policy.iam_service_linked_role.arn
 }

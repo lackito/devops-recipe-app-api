@@ -243,8 +243,8 @@ resource "aws_ecs_service" "api" {
     container_port   = 8000
   }
 
-  # depends_on = [
-  #   aws_iam_role_policy_attachment.task_execution_role,
-  #   aws_iam_role_policy_attachment.task_ssm_policy
-  # ]
+  depends_on = [
+    aws_efs_mount_target.media_a,
+    aws_efs_mount_target.media_b
+  ]
 }
